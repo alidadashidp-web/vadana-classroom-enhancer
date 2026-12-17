@@ -1,0 +1,37 @@
+:root {
+  color-scheme:light dark;
+  --bg:#f4f8f6; --card:#fff; --text:#192f2a; --muted:#506760; --edge:#cdded7; --accent:#3f8674; --glow:#d7efe5;
+  font:500 13px/1.6 Vazirmatn,Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark) {
+  :root {--bg:#14211e;--card:#1d302a;--text:#effaf5;--muted:#b7d0c6;--edge:#37544b;--accent:#70c7ab;--glow:#28483c}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;width:326px;color:var(--text);background:var(--bg)}
+main{padding:16px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h1,p{margin:0}h1{font-size:15px;line-height:1.55}header p{font-size:11px;color:var(--muted)}
+.brand-icon{width:37px;height:37px;border:1px solid var(--edge);background:var(--glow);border-radius:11px;display:grid;place-items:center}
+.vd-icon{width:20px;height:20px;display:inline-grid;place-items:center}
+.vd-icon svg{width:100%;height:100%}
+button{color:inherit;font:inherit;cursor:pointer}
+.toggle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:start;padding:9px 11px;
+  min-height:59px;background:var(--card);border:1px solid var(--edge);border-radius:13px}
+.toggle:not(:disabled):hover,.copy:hover{border-color:var(--accent)}
+.toggle:disabled{opacity:.68;cursor:default}
+.toggle strong,.toggle small{display:block}
+.toggle small{font-size:11px;color:var(--muted)}
+.track{position:relative;width:38px;height:22px;border-radius:20px;background:var(--edge);flex:none}
+.track span{position:absolute;height:15px;width:15px;right:4px;top:3.5px;border-radius:50%;background:var(--card)}
+.toggle[aria-checked=true] .track{background:var(--accent)}
+.toggle[aria-checked=true] .track span{transform:translateX(-15px)}
+@media(prefers-reduced-motion:no-preference){.track,.track span{transition:background .18s,transform .18s}}
+.feedback{font-size:11px;color:var(--muted);margin:7px 2px 0}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
+.credit span,.credit strong{display:block}.credit span{font-size:10px;color:var(--muted)}
+.contact{display:flex;direction:ltr;align-items:center;gap:3px;padding:2px 3px 2px 9px;border:1px solid var(--edge);border-radius:9px;background:var(--card)}
+a{color:var(--text);text-decoration:none;font-size:12px}a:hover{text-decoration:underline}
+.copy{display:grid;place-items:center;width:27px;height:27px;padding:3px;background:none;border:1px solid transparent;border-radius:6px}
+.copy .vd-icon{width:15px;height:15px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
