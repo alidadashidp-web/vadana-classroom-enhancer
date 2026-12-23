@@ -35,3 +35,39 @@ a{color:var(--text);text-decoration:none;font-size:12px}a:hover{text-decoration:
 .copy{display:grid;place-items:center;width:27px;height:27px;padding:3px;background:none;border:1px solid transparent;border-radius:6px}
 .copy .vd-icon{width:15px;height:15px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.recording {
+  margin-top:12px;padding:11px;background:var(--card);border:1px solid var(--edge);border-radius:13px;
+}
+.recording-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.recording h2{margin:0;font-size:13px}
+.recording-state,.recording-feedback,.recording-file-note{font-size:11px;color:var(--muted)}
+.recording-feedback:not([hidden]){margin-top:5px}
+.recording-indicator{width:9px;height:9px;border-radius:50%;background:#c33251}
+.recording-action,.recording-file-actions button {
+  padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);
+}
+.recording-action{margin-top:7px;width:100%;background:var(--glow)}
+.recording button:disabled{opacity:.55;cursor:default}
+.recording button:not(:disabled):hover{border-color:var(--accent)}
+.recording-archive{margin-top:10px;border-top:1px solid var(--edge);padding-top:7px}
+.recording-archive summary{cursor:pointer;font-size:12px}
+.recording-files{list-style:none;padding:0;margin:0;max-height:215px;overflow:auto}
+.recording-files li{padding:7px 0;border-bottom:1px solid var(--edge)}
+.recording-files li:last-child{border-bottom:0}
+.recording-file-details{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.recording-file-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;font-size:11px}
+
+.session-controls{display:grid;gap:8px;margin-top:9px}
+.session-controls .recording,.session-controls .recording-archive{margin-top:0}
+.recording-clock{display:flex;align-items:center;gap:6px;border-radius:7px;padding:2px 6px;background:var(--bg);
+  border:1px solid var(--edge);font:600 12px/1.6 monospace;font-variant-numeric:tabular-nums}
+.recording-clock[data-phase=paused] .recording-indicator,.recording-clock[data-phase=stopping] .recording-indicator{background:var(--muted)}
+.recording-clock .recording-indicator{width:7px;height:7px}
+.recording-buttons{display:flex;gap:6px;margin-top:8px}
+.recording-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:1;
+  min-height:33px;padding:3px 7px;border:1px solid var(--edge);border-radius:8px;background:var(--bg)}
+.recording-buttons .recording-action{margin:0;background:var(--glow)}
+.recording-buttons .vd-icon{width:16px;height:16px}
+.recording-buttons .recording-stop .vd-icon,.recording-buttons .recording-action .vd-icon{color:#c33251}
+.file-kind{align-self:start;padding:0 6px;border:1px solid var(--edge);border-radius:5px;font-size:10px;color:var(--muted)}

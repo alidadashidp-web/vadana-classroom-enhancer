@@ -1,13 +1,17 @@
 {
   "manifest_version": 3,
   "name": "وادامپ | رابط کلاس",
-  "description": "بازطراحی فارسی اتاق وادامپ با ارائهٔ بزرگ، پنل‌های تاشو و کنترل‌های یکپارچه",
-  "version": "0.6.0",
-  "minimum_chrome_version": "102",
+  "description": "رابط فارسی کلاس وادانا، ضبط تصویر و صدای تب و متن‌نویسی فارسی TinyASR",
+  "version": "0.8.0",
+  "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "tabCapture",
+    "offscreen",
+    "downloads",
+    "unlimitedStorage"
   ],
   "background": {
     "service_worker": "worker.js"
@@ -26,5 +30,8 @@
     "32": "icon-32.png",
     "48": "icon-48.png",
     "128": "icon-128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   }
 }

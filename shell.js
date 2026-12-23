@@ -146,7 +146,7 @@
     .count{color:inherit;opacity:.8;font-weight:700}
     .notice{position:absolute;bottom:70px;right:20px;max-width:min(360px,calc(100% - 40px));
       padding:8px 11px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
-    .settings{position:absolute;left:16px;top:68px;width:min(375px,calc(100% - 32px));padding:16px;
+    .settings{position:absolute;z-index:10;left:16px;top:68px;width:min(375px,calc(100% - 32px));padding:16px;
       max-height:calc(100% - 153px);overflow:auto;background:var(--surface);border:1px solid var(--border);
       border-radius:16px;box-shadow:0 12px 40px #06050c69}
     :host([data-tools]) .settings{top:114px;max-height:calc(100% - 195px)}
@@ -251,10 +251,6 @@
     .cinema-controls .members-toggle[aria-expanded=true] [data-icon=expand]{transform:rotate(180deg)}
     .cinema-controls .cinema-exit{min-width:34px;padding:4px}
     .cinema-controls .cinema-exit .vd-icon{border:0;background:none;box-shadow:none;width:22px;height:22px;padding:2px}
-    .workspace[data-cinema] [data-drawer=people]{position:absolute;inset:50px auto auto 12px;
-      width:min(268px,calc(100% - 24px));height:min(430px,calc(100% - 62px));
-      z-index:5;display:grid;grid-template-rows:minmax(0,1fr)}
-    .workspace[data-cinema] [data-drawer=people] .drawer-bar{display:none}
     .workspace[data-cinema] [data-drawer=people] .custom-panel{background:transparent}
     :host([data-cinema]) .stream-shell{inset:52px 12px 12px auto;width:min(320px,calc(100% - 24px))}
     :host([data-cinema]) .stream-composer{position:relative;border-radius:12px;
@@ -275,8 +271,34 @@
       text-overflow:ellipsis;overflow:hidden;white-space:nowrap;pointer-events:none}
     :host([data-cinema]) .notice{bottom:51px;right:12px}
     @media(max-width:600px){
-      .workspace[data-cinema] [data-drawer=people]{width:min(230px,54vw)}
       :host([data-cinema]) .stream-shell{width:min(272px,67vw);right:8px;bottom:8px}
+    }
+    .room-side-tabs{display:flex;align-items:center;gap:4px;min-width:0}
+    .room-side-tabs button{min-height:29px;font-size:12px;padding:3px 8px;gap:4px;border-radius:8px}
+    .room-side-tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+    .room-side-tabs .side-count{font-size:10px;opacity:.78}
+    .captions-panel{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;
+      pointer-events:auto;background:var(--surface);font-size:var(--panel-size,15px)}
+    .captions-panel:has(header:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
+    .captions-panel header{display:flex;align-items:center;justify-content:space-between;gap:5px;
+      padding:6px 9px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+    .captions-history{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;padding:8px 11px 12px}
+    .captions-history p{margin:0;line-height:1.75;overflow-wrap:anywhere}
+    .captions-text p+p{margin-top:7px}
+    .captions-text h3{margin:0 0 7px;color:var(--muted);font:600 11px/1.5 monospace;text-align:right}
+    .captions-text section+section{padding-top:9px;border-top:1px solid var(--border);margin-top:10px}
+    .captions-history .captions-question{border-inline-start:2px solid var(--accent);padding-inline-start:6px;font-weight:650}
+    .captions-history .captions-draft{opacity:.75;margin-top:8px}
+    .captions-jump{justify-self:center;margin:5px 0 7px;min-height:26px;padding:3px 9px;font-size:11px}
+    :host([data-cinema]) .workspace[data-people]{grid-template-columns:var(--people-width,285px) minmax(0,1fr);
+      grid-template-areas:'people stage';grid-template-rows:minmax(0,1fr)}
+    .workspace[data-cinema] [data-drawer=people]{position:relative;inset:auto;width:auto;height:auto;
+      margin:53px 8px 10px 10px;grid-template-rows:40px minmax(0,1fr)}
+    .workspace[data-cinema] [data-drawer=people] .drawer-bar{display:flex}
+    @media(max-width:600px){
+      :host([data-cinema]) .workspace[data-people]{grid-template-columns:min(45vw,var(--people-width,285px)) minmax(0,1fr)}
+      .room-side-tabs button{padding-inline:5px;font-size:11px}
+      .captions-panel{font-size:13px}
     }
     @media(prefers-reduced-motion:no-preference){button{transition:filter .15s,background-color .15s,border-color .15s}}
   `;
@@ -295,7 +317,7 @@
     <main class="workspace" aria-label="چیدمان کلاس">
       <div class="cinema-controls">
         <button type="button" class="members-toggle" aria-expanded="false" aria-controls="vadamp-roster">
-          <span data-icon="people"></span><span>اعضا</span><strong class="cinema-count">—</strong><span data-icon="expand"></span>
+          <span data-icon="people"></span><span>پنل کلاس</span><strong class="cinema-count">—</strong><span data-icon="expand"></span>
         </button>
         <button type="button" class="cinema-exit" aria-label="خروج از تمام‌صفحه" title="خروج از تمام‌صفحه">
           <span data-icon="shrink"></span>
@@ -322,14 +344,28 @@
           </div>
         </section>
         <div class="grip" data-grip="people" role="separator" aria-label="تغییر عرض اعضا" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden></div>
-        <section class="drawer" data-drawer="people" id="vadamp-roster" aria-label="اعضا">
-          <div class="drawer-bar"><strong>اعضا</strong><div class="drawer-actions"></div></div>
-          <div class="slot custom-panel" data-anchor="people">
+        <section class="drawer" data-drawer="people" id="vadamp-roster" aria-label="اعضا و متن جلسه">
+          <div class="drawer-bar">
+            <div class="room-side-tabs" role="tablist" aria-label="پنل سمت چپ">
+              <button type="button" role="tab" id="vadana-roster-tab" aria-controls="vadana-roster-panel" aria-selected="true">اعضا <span class="side-count"></span></button>
+              <button type="button" role="tab" id="vadana-text-tab" aria-controls="vadana-live-captions" aria-selected="false" tabindex="-1">متن جلسه</button>
+            </div>
+            <div class="drawer-actions"></div>
+          </div>
+          <div class="slot custom-panel" id="vadana-roster-panel" role="tabpanel" aria-labelledby="vadana-roster-tab" data-anchor="people">
             <div class="roster-tools"><input type="search" aria-label="جست‌وجوی اعضا" placeholder="جست‌وجوی نام">
               <button type="button" class="panel-link" data-original="people">گزینه‌های اعضا</button></div>
             <div class="people-list" aria-label="فهرست اعضا" tabindex="0"></div>
             <p class="roster-status" role="status"></p>
           </div>
+          <section class="captions-panel" id="vadana-live-captions" role="tabpanel" aria-labelledby="vadana-text-tab" hidden>
+            <header><span class="captions-notice" role="status">در حال بررسی متن جلسه…</span></header>
+            <div class="captions-history" role="region" aria-label="متن جلسه بر اساس زمان" tabindex="0">
+              <div class="captions-text"></div>
+              <p class="captions-draft" dir="auto" hidden></p>
+            </div>
+            <button type="button" class="captions-jump" hidden>رفتن به آخرین متن</button>
+          </section>
         </section>
     </main>
     <footer class="dock" aria-label="کنترل‌های کلاس">

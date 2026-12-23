@@ -1,4 +1,5 @@
-const roomScripts = ['font.js','localize.js','icons.js','shell.js','stream.js','panels.js','room.js'];
+const roomScripts = ['font.js','localize.js','icons.js','shell.js','stream.js','panels.js','live-captions.js','room.js'];
+importScripts('recording-controller.js');
 
 async function inFrames(tabId,task) {
   try {
@@ -35,14 +36,16 @@ async function setClass(tabId,enabled) {
     });
     active = reply.result === true;
   }
-  await chrome.action.setBadgeText({tabId,text:active ? 'ON' : ''});
-  await chrome.action.setBadgeBackgroundColor({tabId,color:'#335d59'});
+  if (tabId !== recordingBadgeTab) {
+    await chrome.action.setBadgeText({tabId,text:active ? 'ON' : null});
+    await chrome.action.setBadgeBackgroundColor({tabId,color:'#335d59'});
+  }
   return {active,available:true};
 }
 
 chrome.runtime.onMessage.addListener((message,sender,respond) => {
   if (message?.type === 'vadampStudioOff' && typeof sender.tab?.id === 'number') {
-    chrome.action.setBadgeText({tabId:sender.tab.id,text:''});
+    if (sender.tab.id !== recordingBadgeTab) chrome.action.setBadgeText({tabId:sender.tab.id,text:null});
     return;
   }
   if (sender.url !== chrome.runtime.getURL('popup.html') ||
@@ -52,7 +55,13 @@ chrome.runtime.onMessage.addListener((message,sender,respond) => {
       const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
       const result = message.type === 'vadampStatus' ? await currentStatus(tab?.id) :
         await setClass(tab?.id,message.enabled === true);
-      respond(result);
+      if (message.type === 'vadampSetEnabled' && message.enabled && result.active) {
+      const {vadanaAutoText} = await chrome.storage.local.get('vadanaAutoText');
+      if (vadanaAutoText !== false) {
+        await setCaptureFeature(tab.id,'text','start').catch(console.warn);
+      }
+    }
+    respond(result);
     } catch {
       respond({active:false,available:false,error:'unavailable'});
     }

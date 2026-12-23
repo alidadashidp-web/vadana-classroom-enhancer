@@ -22,15 +22,15 @@
   const candidatesSelector = '[role="application"]:not(iframe),[role="region"][aria-label],[aria-label*="Pod Options" i],[aria-label*="Chat Typing Area" i],[aria-label*="is being shared" i]';
   const geometryKeys = ['left','top','width','height'];
   const prefKey = 'vadampStudioPreferences';
-  const defaults = {theme:'dark',effect:'glass',chatView:'panel',textSize:'15',chatWidth:380,peopleWidth:330};
+  const defaults = {theme:'dark',effect:'glass',chatView:'panel',textSize:'15',chatWidth:380,peopleWidth:285};
   const prefs = {...defaults};
   const picked = new Map();
   const placed = new Map();
   const parts = {};
   const buttons = {};
   const extraButtons = new Map();
-  const state = {cinema:false,cinemaMembers:false,chat:true, people:false, composer:false, focus:false, nativeMode:false, tools:false, compat:false, geometryFailed:false};
-  let host, ui, toolbar, observer, timer, scheduled, pick, noticeTimer, drag, bridge, lastBridge, dockObserver;
+  const state = {cinema:false,cinemaMembers:false,chat:true, people:true, sideTab:'text', composer:false, focus:false, nativeMode:false, tools:false, compat:false, geometryFailed:false};
+  let host, ui, toolbar, observer, timer, scheduled, pick, noticeTimer, drag, bridge, lastBridge, dockObserver, liveCaptions;
   let active = false;
   let styled = false;
   let scopeGeneration = 0;
@@ -260,7 +260,7 @@
   async function enterCinema() {
     if (state.cinema || !parts.stage || state.compat || state.nativeMode || state.geometryFailed) return;
     state.cinema = true;
-    state.cinemaMembers = false;
+    state.cinemaMembers = state.people && !state.focus;
     const epoch = ++fullscreenEpoch;
     showSettings(false);
     invalidateGeometry();
@@ -299,13 +299,14 @@
     setToolbar();
     const mapped = new Set([parts.stage, parts.chat, parts.people, ...parts.extra].filter(Boolean));
     const streaming = prefs.chatView === 'stream';
+    const showSide = state.cinema ? state.cinemaMembers : state.people && !state.focus;
     const show = {
       chat:!!parts.chat && !state.cinema && (streaming ? state.composer : state.chat) && !state.focus,
-      people:!!parts.people && (state.cinema ? state.cinemaMembers : state.people && !state.focus),
+      people:!!parts.people && showSide && state.sideTab === 'people',
       stream:!!parts.chat && (state.cinema || streaming && state.chat),
       cinema:state.cinema
     };
-    const twoSides = show.chat && show.people;
+    const twoSides = show.chat && showSide;
     host.toggleAttribute('data-tools',!state.cinema && state.tools && !!toolbar);
     host.toggleAttribute('data-cinema',state.cinema);
     ui.workspace.toggleAttribute('data-cinema',state.cinema);
@@ -318,11 +319,18 @@
     for (const role of ['chat','people']) {
       const key = role + 'Width';
       const width = clamp(prefs[key],224,widthLimit(twoSides));
-      ui.workspace.toggleAttribute('data-' + role,show[role]);
+      const visible = role === 'people' ? showSide : show[role];
+      ui.workspace.toggleAttribute('data-' + role,visible);
       setVar(ui.workspace,'--' + role + '-width',width);
       setAttribute(ui.grips[role],'aria-valuenow',Math.round(width / Math.max(1,innerWidth) * 100));
-      ui.grips[role].hidden = !show[role] || state.cinema;
-      ui.drawer[role].hidden = !show[role];
+      ui.grips[role].hidden = !visible || state.cinema;
+      ui.drawer[role].hidden = !visible;
+    }
+    ui.anchors.people.hidden = state.sideTab !== 'people';
+    liveCaptions?.show(showSide && state.sideTab === 'text');
+    for (const [tab,key] of [[ui.find('#vadana-roster-tab'),'people'],[ui.find('#vadana-text-tab'),'text']]) {
+      setAttribute(tab,'aria-selected',state.sideTab === key);
+      tab.tabIndex = state.sideTab === key ? 0 : -1;
     }
     for (const el of [...placed.keys(),...document.querySelectorAll('[data-vd-folded],[data-vd-source]')]) {
       if (state.compat || state.geometryFailed || state.nativeMode || !mapped.has(el)) release(el);
@@ -367,11 +375,11 @@
     ui.find('.empty').hidden = !!parts.stage;
     buttons.fullscreen.disabled = !parts.stage || state.compat || state.geometryFailed;
     const membersToggle = ui.find('.members-toggle');
-    membersToggle.disabled = !parts.people;
-    setAttribute(membersToggle,'aria-expanded',state.cinema && show.people);
+    membersToggle.disabled = false;
+    setAttribute(membersToggle,'aria-expanded',state.cinema && showSide);
     setText(ui.find('.cinema-count'),roomCount(parts.people) || '—');
     buttons.chat.disabled = !parts.chat || state.compat;
-    buttons.people.disabled = !parts.people || state.compat;
+    buttons.people.disabled = state.compat;
     buttons.compose.hidden = !streaming || !parts.chat;
     setAttribute(buttons.compose,'aria-pressed',show.chat);
     const chatIcon = streaming ? 'stream' : 'chat';
@@ -381,10 +389,10 @@
     }
     setText(buttons.chat.querySelector('.button-text'),streaming ? 'چت شناور' : 'گفت‌وگو');
     setAttribute(buttons.chat,'aria-pressed',streaming ? show.stream : show.chat);
-    setAttribute(buttons.people,'aria-pressed',show.people);
+    setAttribute(buttons.people,'aria-pressed',showSide);
     setAttribute(buttons.focus,'aria-pressed',state.focus);
     setAttribute(buttons.tools,'aria-pressed',state.tools);
-    setText(ui.find('[data-drawer=people] strong'),'اعضا' + (roomCount(parts.people) ? ' · ' + roomCount(parts.people) : ''));
+    setText(ui.find('.side-count'),roomCount(parts.people) || '');
     updateExtra();
     syncControls();
   }
@@ -542,7 +550,7 @@
     if (options.label) button.setAttribute('aria-label',options.label);
     if (options.title) button.title = options.title;
     if (options.className) button.className = options.className;
-    button.addEventListener('click',handler);
+    if (handler) button.addEventListener('click',handler);
     parent.append(button);
     return button;
   }
@@ -727,13 +735,26 @@
       schedule();
     },ui.panels,{icon:'focus',title:'تغییر بین ارائهٔ بزرگ و پنل‌ها'});
     buttons.fullscreen = makeButton('تمام‌صفحه',enterCinema,ui.panels,{icon:'fullscreen',title:'ارائهٔ تمام‌صفحه با چت و اعضای شناور'});
+    liveCaptions = globalThis.VadanaLiveCaptions?.create(ui);
+    const tabs = [ui.find('#vadana-roster-tab'),ui.find('#vadana-text-tab')];
+    const selectSide = index => { state.sideTab = index === 0 ? 'people' : 'text'; schedule(); };
+    tabs.forEach((tab,index) => {
+      tab.addEventListener('click',() => selectSide(index));
+      tab.addEventListener('keydown',event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
+        selectSide(next);
+        tabs[next].focus();
+      });
+    });
     ui.find('.cinema-exit').addEventListener('click',() => leaveCinema());
     ui.find('.members-toggle').addEventListener('click',() => {
       state.cinemaMembers = !state.cinemaMembers;
       schedule();
     });
     buttons.chat = makeButton('گفت‌وگو',() => pickView('chat'),ui.panels,{icon:'chat'});
-    buttons.people = makeButton('اعضا',() => pickView('people'),ui.panels,{icon:'people'});
+    buttons.people = makeButton('پنل کلاس',() => pickView('people'),ui.panels,{icon:'people'});
     buttons.compose = makeButton('پنل گفت‌وگو',() => {
       state.composer = !state.composer || state.focus;
       state.focus = false;
@@ -748,9 +769,10 @@
       makeButton('',() => {
         const composer = role === 'chat' && prefs.chatView === 'stream';
         if (composer) state.composer = false;
+        else if (role === 'people' && state.cinema) state.cinemaMembers = false;
         else state[role] = false;
         schedule();
-        (composer ? buttons.compose : buttons[role]).focus();
+        (role === 'people' && state.cinema ? ui.find('.members-toggle') : composer ? buttons.compose : buttons[role]).focus();
       },box,{icon:'close',className:'bare-close',label:'بستن ' + labels[role]});
     }
     bridge = globalThis.VadampPanels.connect(ui,openOriginal);
@@ -816,7 +838,7 @@
     styled = true;
     scopeGeneration++;
     localeDirty = true;
-    Object.assign(state,{cinema:false,cinemaMembers:false,chat:true,people:false,composer:false,focus:false,nativeMode:false,tools:false,compat:false,geometryFailed:false});
+    Object.assign(state,{cinema:false,cinemaMembers:false,chat:true,people:true,sideTab:'text',composer:false,focus:false,nativeMode:false,tools:false,compat:false,geometryFailed:false});
     mountedUi();
     dockObserver = new ResizeObserver(() => {
       const rectangle = ui.dock.getBoundingClientRect();
@@ -846,6 +868,8 @@
     leaveCinema(true,false);
     observer?.disconnect();
     dockObserver?.disconnect();
+    liveCaptions?.destroy();
+    liveCaptions = null;
     clearInterval(timer);
     clearTimeout(noticeTimer);
     cancelAnimationFrame(scheduled);
