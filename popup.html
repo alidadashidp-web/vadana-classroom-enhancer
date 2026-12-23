@@ -8,6 +8,7 @@
   <script src="font.js" defer></script>
   <script src="icons.js" defer></script>
   <script src="popup.js" defer></script>
+  <script src="recording-popup.js" defer></script>
 </head>
 <body>
   <main>
@@ -20,6 +21,29 @@
       <span class="track" aria-hidden="true"><span></span></span>
     </button>
     <p class="feedback" role="status" hidden></p>
+    <section class="session-controls" aria-label="متن جلسه و ضبط ویدیو">
+      <button class="toggle transcript-toggle" type="button" role="switch" aria-checked="false" disabled>
+        <span><strong>متن جلسه</strong><small class="transcript-state">در حال بررسی</small></span>
+        <span class="track" aria-hidden="true"><span></span></span>
+      </button>
+      <section class="recording" aria-labelledby="recording-title">
+        <div class="recording-heading">
+          <h2 id="recording-title">ضبط ویدیو</h2>
+          <div class="recording-clock" dir="ltr" hidden><span class="recording-indicator" aria-hidden="true"></span><time>00:00</time></div>
+        </div>
+        <p class="recording-state" role="status">در حال بررسی</p>
+        <div class="recording-buttons">
+          <button class="recording-action" type="button" disabled><span data-icon="record" aria-hidden="true"></span>شروع ضبط</button>
+          <button class="recording-pause" type="button" hidden><span data-icon="pause" aria-hidden="true"></span><span class="pause-label">مکث</span></button>
+          <button class="recording-stop" type="button" hidden><span data-icon="stop" aria-hidden="true"></span>پایان ضبط</button>
+        </div>
+      </section>
+      <p class="recording-feedback" role="status" hidden></p>
+      <details class="recording-archive" open hidden>
+        <summary>فایل‌های جلسه</summary>
+        <ul class="recording-files"></ul>
+      </details>
+    </section>
     <footer>
       <div class="credit"><span>طراحی و توسعه</span><strong>علی داداشی</strong></div>
       <div class="contact">
